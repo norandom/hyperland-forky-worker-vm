@@ -193,7 +193,7 @@ the kill switch, the trial or the kept file. Verbs, fail-safes and the rules for
 the [snitch README](https://github.com/norandom/snitch); this section is the deploy side.
 
 **Switch and pins** (`group_data/all.py`): `snitchd_enabled = True`, `snitchd_version =
-"0.3.0"` (the tag without the `v`) and `snitchd_sha256`, the digest of the `snitchd` asset
+"1.3.0"` (the tag without the `v`) and `snitchd_sha256`, the digest of the `snitchd` asset
 of that release. With the switch on, the task downloads
 `https://github.com/norandom/snitch/releases/download/v<version>/snitchd` to a temp dir,
 compares the digest and installs it as `/usr/local/sbin/snitchd` only when it matches (a
@@ -445,7 +445,7 @@ uv run python privdata.py open        # later: decrypt to private/ to edit, then
 * **Client role** (`client_hosts`, only the hosts listed; removed elsewhere): tools
   for client work, pinned .debs with checksums. PdfCraft, DesignCraft,
   GridCraft (Excel-style), LightCraft (Lightroom-style), WordCraft (Word-style), DeckCraft
-  (PowerPoint-style) and CADCraft (AutoCAD-style) (ArtCraft, Apache-2.0), Quarto, Positron (Posit's data science IDE) and VS Code,
+  (PowerPoint-style) CADCraft (AutoCAD-style) and Craft Anything (ArtCraft, Apache-2.0), Quarto, Positron (Posit's data science IDE) and VS Code,
   about 4 GB together. Quarto works with Python only (no R): code cells run in a uv
   env with pinned Jupyter packages (`quarto_python`, `QUARTO_PYTHON` set for the shell
   and the session), PDF output through TinyTeX (`~/.TinyTeX`). VS Code's offer to add Microsoft's apt repo is declined; both
@@ -615,7 +615,7 @@ The projects this setup installs or builds on, with their home pages.
 - [Sublime Text](https://www.sublimetext.com), [Typora](https://typora.io), [Obsidian](https://obsidian.md), [NEdit](https://sourceforge.net/projects/nedit/), [Xfe](https://sourceforge.net/projects/xfe/) (file manager, with Xfw, Xfi, Xfa, Xfp)
 - [LibreOffice](https://www.libreoffice.org) (Calc, Writer), [Meld](https://meldmerge.org), [xpdf](http://www.xpdfreader.com), [qpdfview](https://launchpad.net/qpdfview), [Ristretto](https://docs.xfce.org/apps/ristretto/start)
 - [Vivaldi](https://vivaldi.com), [Chromium](https://www.chromium.org)
-- Client role: [Quarto](https://quarto.org), [Positron](https://positron.posit.co), [VS Code](https://code.visualstudio.com), [PdfCraft, DesignCraft, GridCraft, LightCraft, WordCraft, DeckCraft and CADCraft](https://getartcraft.com/apps)
+- Client role: [Quarto](https://quarto.org), [Positron](https://positron.posit.co), [VS Code](https://code.visualstudio.com), [PdfCraft, DesignCraft, GridCraft, LightCraft, WordCraft, DeckCraft, CADCraft and Craft Anything](https://getartcraft.com/apps)
 - [rclone](https://rclone.org) (OneDrive), [rsync](https://rsync.samba.org), [rc](https://github.com/rustfs/cli) (RustFS)
 
 **Containers, security, agents**

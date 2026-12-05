@@ -119,7 +119,7 @@ def bump(text, d, name, pinned, new, var):
         return sub_in(text, entry(text, "artcraft_apps", name), [(sha, digest), (f'"{ver}"', f'"{nv}"')])
     simple = {  # var: (repo, tag for version v, asset for version v, sha variable)
         "obsidian_version": ("obsidianmd/obsidian-releases", "v{}", "obsidian_{}_amd64.deb", "obsidian_sha256"),
-        "bitwarden_version": ("bitwarden/clients", "desktop-v{}", "Bitwarden-{}-amd64.deb", "bitwarden_sha256"),
+        "bitwarden_version": ("bitwarden/clients", "desktop-v{}", "bit-Bitwarden-{}-amd64.deb", "bitwarden_sha256"),
         "snitchd_version": ("norandom/snitch", "v{}", "snitchd", "snitchd_sha256"),
         "safe_chain_version": ("AikidoSec/safe-chain", "{}", "install-safe-chain.sh", "safe_chain_installer_sha256"),
     }

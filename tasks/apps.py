@@ -118,7 +118,7 @@ rm -f /var/cache/debian-hypr/{obs_deb}  # installed; the deploy checks the packa
 
 # Bitwarden desktop: .deb from the GitHub release (pinned, checksum verified)
 bw_ver, bw_sha = host.data.bitwarden_version, host.data.bitwarden_sha256
-bw_deb = f"Bitwarden-{bw_ver}-amd64.deb"
+bw_deb = f"bit-Bitwarden-{bw_ver}-amd64.deb"
 server.shell(
     name=f"Bitwarden {bw_ver} (checksum verified)",
     commands=[f"""[ "$(dpkg-query -W -f='${{Version}}' bitwarden 2>/dev/null)" = "{bw_ver}" ] || (set -e
