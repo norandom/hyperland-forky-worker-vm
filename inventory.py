@@ -4,7 +4,8 @@
 
 The SSH user is also the desktop user (tty1 autologin, Hyprland, hypr-rdp).
 For your own fixed hosts, copy this file to inventory.local.py (git-ignored)
-and edit HOSTS / USER there.
+and edit HOSTS / USER there. To deploy onto the machine you are sitting at, run
+./bootstrap.sh (it sets up uv, SSH to yourself and sudo, then calls this inventory).
 """
 import os
 

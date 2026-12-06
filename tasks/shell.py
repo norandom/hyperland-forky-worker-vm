@@ -109,5 +109,8 @@ cmds = [
 ]
 server.shell(
     name=f"xfce4-terminal: cobalt theme, {host.data.terminal_font}, paste review dialog",
-    commands=[f"export DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/$(id -u)/bus; {c}" for c in cmds],
+    # The user bus: dbus-user-session (base) came after this SSH login started the user manager,
+    # so on a first deploy its socket isn't listening yet.
+    commands=["systemctl --user start dbus.socket"]
+    + [f"export DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/$(id -u)/bus; {c}" for c in cmds],
 )

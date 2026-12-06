@@ -18,7 +18,8 @@ apt.packages(
         "chromium", "chromium-driver",
         "git", "atop",
         # Neovim (nvim-simple config, see user_tools) + search/dev tools
-        "neovim", "ripgrep", "fd-find", "fzf", "lazygit", "gcc", "make", "unzip",
+        # libc6-dev: only a recommend of gcc; treesitter parsers and cgo (ax, user_tools) need the headers
+        "neovim", "ripgrep", "fd-find", "fzf", "lazygit", "gcc", "libc6-dev", "make", "unzip",
         # Rust coreutils (uutils); first in PATH for the user's shells + session (shell task)
         "rust-coreutils",
         # Node.js + npm (user-level globals via ~/.npmrc prefix, see user_tools)

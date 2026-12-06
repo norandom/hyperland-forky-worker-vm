@@ -42,6 +42,7 @@ apt.packages(
     _sudo=True,
 )
 
+files.directory(name="~/.config/hypr", path=f"{home}/.config/hypr")
 server.shell(
     name=f"Title bar style (set once to {host.data.decorations_style}; switch with hypr-deco)",
     commands=[f"[ -s {home}/.config/hypr/decorations-style ] || echo {host.data.decorations_style} > {home}/.config/hypr/decorations-style"],

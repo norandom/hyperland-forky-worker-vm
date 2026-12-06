@@ -1,6 +1,13 @@
 """Nerd Fonts (icon glyphs): JetBrainsMono (UI, as on Omarchy) and FiraCode (terminals);\nFixedsys Core / Excelsior."""
 from pyinfra import host
-from pyinfra.operations import server
+from pyinfra.operations import apt, files, server
+
+apt.packages(
+    name="Font tools (fc-cache, tar -J)",
+    packages=["fontconfig", "xz-utils"],
+    no_recommends=True,
+    _sudo=True,
+)
 
 ver = host.data.nerd_font_version
 for family, (sha, styles) in host.data.nerd_fonts.items():
@@ -14,8 +21,8 @@ curl -fsSL -o "$t/f.tar.xz" https://github.com/ryanoasis/nerd-fonts/releases/dow
 echo "{sha}  $t/f.tar.xz" | sha256sum -c --quiet
 install -d -m 755 {dest}
 tar -xJf "$t/f.tar.xz" -C {dest} {names}
-chmod 644 {dest}/*.ttf; touch {dest}/.v{ver}; rm -rf "$t"
-fc-cache -f {dest} >/dev/null)"""],
+chmod 644 {dest}/*.ttf; rm -rf "$t"
+fc-cache -f {dest} >/dev/null; touch {dest}/.v{ver})"""],
         _sudo=True,
     )
 
@@ -31,8 +38,6 @@ mv {dest}.tmp {dest}; chmod 644 {dest}
 fc-cache -f /usr/local/share/fonts/extra >/dev/null)"""],
         _sudo=True,
     )
-
-from pyinfra.operations import apt, files  # noqa: E402
 
 # Fixedsys as core X fonts (NEdit draws its text with core fonts): own directory
 # with fonts.dir; hypr-xfonts adds it to Xwayland's font path at session start.

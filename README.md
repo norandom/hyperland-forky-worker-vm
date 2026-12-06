@@ -42,8 +42,70 @@ Every run is idempotent.
   fixed hosts, copy it to `inventory.local.py` (git-ignored), set `USER` /
   `HOSTS`, and run `uv run pyinfra inventory.local.py deploy.py`.
 * The SSH user is also the desktop user (autologin, Hyprland, hypr-rdp).
+* **The target needs** `openssh-server` and `sudo` installed, your **SSH key
+  authorised** (`ssh-copy-id alice@VM-IP`; the deploy never asks for a password)
+  and **passwordless sudo** for that user. The installer's *SSH server* tick
+  covers sshd; `sudo` is installed by the installer only when no root password
+  is set (with a root password, the first user gets no sudo). One line as root
+  on the target fixes both (replace `alice`; the file name sorts before the
+  [away lock](docs/away-lock.md)'s `zz-hypr-away`, so the lock still wins):
+  ```bash
+  apt-get install -y sudo openssh-server && echo 'alice ALL=(ALL:ALL) NOPASSWD: ALL' > /etc/sudoers.d/10-alice-nopasswd && chmod 440 /etc/sudoers.d/10-alice-nopasswd && visudo -cf /etc/sudoers.d/10-alice-nopasswd
+  ```
 * Settings for all hosts: `group_data/all.py`. Per-host overrides go into the
   host data dict, e.g. `{"ssh_user": "alice", "decorations_style": "mac"}`.
+
+### Local deployment
+
+To deploy onto the machine the repo is checked out on, run `./bootstrap.sh` as
+your normal user (not root). The deploy still goes over SSH, to the machine
+itself, so the script first makes that work:
+
+```bash
+./bootstrap.sh              # prepare, then deploy (asks first)
+./bootstrap.sh --dry        # prepare, then only show what a deploy would change
+./bootstrap.sh --no-deploy  # prepare only
+```
+
+* **What it sets up**, each step skipped when already fine, one line each:
+  `openssh-server`, `openssh-client`, `curl`, `ca-certificates`, `sudo` and a
+  running sshd; [uv](https://docs.astral.sh/uv/) in `~/.local/bin` (Astral's
+  installer, as `user_tools` does on targets); an SSH key for logging in to
+  yourself (an existing key is reused, a new ed25519 key without passphrase is
+  created only if you have none; the public key goes into `authorized_keys`, the
+  host key into `known_hosts`; proven with `ssh -o BatchMode=yes`); passwordless
+  sudo; `uv sync`. Then it deploys.
+* **sudo.** If `sudo` is missing or you have no sudo rights (a Debian install
+  with a root password set leaves the first user without), everything that needs
+  root runs in one `su -c`: it asks for the root password once. It then gives
+  you passwordless sudo through `/etc/sudoers.d/10-hypr-deploy-<user>` (asked
+  first, validated with `visudo -cf`; without a terminal it prints the commands
+  to run as root instead). If you decline, you're only added to the group
+  `sudo`, and need to log in again before the next run.
+* **Flags**: `--no-deploy`, `-y` / `--yes` (no questions: drop-in, deploy),
+  `-h`. Anything else goes to pyinfra. `TARGET_HOSTS` (an address of this
+  machine, default `127.0.0.1`) and `TARGET_USER` (default: you) work as above.
+* **Before a real deploy it prints what will change on this machine and asks.**
+  The deploy is built for a dedicated VM: it purges GNOME/KDE and display
+  managers (run it from a text console, not from inside such a desktop: the
+  session ends in the middle of the upgrade), enables tty1 autologin, writes
+  sshd settings (root login and passwords on, `ssh_root_password_login`), turns
+  off mitigations at the next boot, and starts the snitchd firewall.
+* **Away lock**: with no RDP session for 10 minutes, `sudo` asks for the
+  password again. A re-run on a deployed machine then stops at the sudo check;
+  connect over RDP first (the script prints the manual unlock otherwise).
+
+By hand, the same:
+
+```bash
+su -c 'apt-get install -y sudo openssh-server curl ca-certificates'      # plus the sudoers line above for yourself
+curl -LsSf https://astral.sh/uv/install.sh | env UV_NO_MODIFY_PATH=1 UV_INSTALL_DIR=~/.local/bin sh
+[ -f ~/.ssh/id_ed25519 ] || ssh-keygen -t ed25519 -N ''
+cat ~/.ssh/id_ed25519.pub >> ~/.ssh/authorized_keys && chmod 600 ~/.ssh/authorized_keys
+ssh-keyscan 127.0.0.1 >> ~/.ssh/known_hosts
+ssh -o BatchMode=yes $USER@127.0.0.1 sudo -n true                        # must succeed silently
+TARGET_HOSTS=127.0.0.1 TARGET_USER=$USER ~/.local/bin/uv run pyinfra inventory.py deploy.py
+```
 
 ## New VM
 
@@ -53,10 +115,15 @@ Every run is idempotent.
 2. **Install Debian forky** from the daily netinst ISO
    (`https://cdimage.debian.org/cdimage/daily-builds/daily/arch-latest/amd64/iso-cd/debian-testing-amd64-netinst.iso`).
    In *Software selection* tick only **SSH server** + standard utilities.
-3. **Access** (once, on the VM as root; replace `alice` with your user):
+3. **Access** (once, on the VM as root; replace `alice` with your user; skip `apt-get`
+   if `sudo` is installed). The file name must sort before `zz-hypr-away`, which the
+   [away lock](docs/away-lock.md) writes: the last matching sudoers line wins, and a
+   name like `zz-<user>-nopasswd` sorts after it for many user names (`marius`, `ubuntu`), which switches
+   the lock off:
    ```bash
-   echo 'alice ALL=(ALL:ALL) NOPASSWD: ALL' > /etc/sudoers.d/zz-alice-nopasswd
-   chmod 440 /etc/sudoers.d/zz-alice-nopasswd
+   apt-get install -y sudo
+   echo 'alice ALL=(ALL:ALL) NOPASSWD: ALL' > /etc/sudoers.d/10-alice-nopasswd
+   chmod 440 /etc/sudoers.d/10-alice-nopasswd
    ```
    and from your machine: `ssh-copy-id alice@VM-IP`.
 4. **Deploy**: `TARGET_HOSTS=VM-IP TARGET_USER=alice uv run pyinfra inventory.py deploy.py`
