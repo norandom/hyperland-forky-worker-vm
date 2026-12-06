@@ -528,12 +528,12 @@ uv run python privdata.py open        # later: decrypt to private/ to edit, then
   1. *Detect*: the daily `pins` workflow runs `tools/pin-check.py` against upstream and keeps
      an issue "Pinned dependency updates" open while something is outdated.
   2. *Bump*: it also runs `tools/pin-bump.py`, which sets the new version and the sha256
-     upstream publishes (GitHub's asset digest, VS Code's and Posit's metadata), and pushes
-     that to the branch `pin-bump`; the issue links its diff. Locally the same:
-     `tools/pin-bump.py [name ...]` (`--dry-run` to look first). Pins it can't bump safely
-     (hypr-rdp, Ghostty, Nerd Fonts, kubectl, Helm, ax) are listed as MANUAL.
-  3. *Apply*: merge (or commit the local bump), deploy, check the apps; the next run closes
-     the issue and deletes the branch.
+     upstream publishes (GitHub's asset digest, VS Code's and Posit's metadata), and puts
+     the resulting diff into the issue. It pushes nothing (the repository has `main` and
+     tagged releases, no branches). Pins it can't bump safely (hypr-rdp, Ghostty, Nerd
+     Fonts, kubectl, Helm, ax) are listed as MANUAL.
+  3. *Apply*: run `tools/pin-bump.py [name ...]` on `main` (`--dry-run` to look first),
+     commit, deploy, check the apps; the next run closes the issue.
 * **Files and sync**: rsync, Meld (graphical diff and merge for files and
   folders, like WinDiff), rclone (GitHub release, pinned).
 * **OneDrive (personal)** via rclone: `rclone_mounts` maps a remote to a folder
