@@ -21,8 +21,8 @@ keyboard_options = "compose:caps,shift:both_capslock_cancel,altwin:swap_ralt_rwi
 #   "build":   compile on the host (needs the Rust toolchain there, ~10 min)
 hypr_rdp_source = "release"
 hypr_rdp_deb_url = ("https://github.com/norandom/hyperland-forky-worker-vm/releases/download/"
-                    "hypr-rdp-0.1.6-5/hypr-rdp-clearcodec_0.1.6-5_amd64.deb")
-hypr_rdp_deb_sha256 = "226a069f58a65ff60cd04a95de413563dafab75175d676160e11694878cc4aaa"
+                    "hypr-rdp-0.1.6-6/hypr-rdp-clearcodec_0.1.6-6_amd64.deb")
+hypr_rdp_deb_sha256 = "e50cb7e2e23612932d37f72b920318cb7a5242a45b37527cfe37e89eaa4cce09"
 hypr_rdp_version = "0.1.6"
 hypr_rdp_sha256 = "6857d170da5d678211eb5318bb03c1bd3ff9503f5c26cf0ea05755fa63ff1d13"
 hypr_rdp_codec = "clearcodec"      # clearcodec | planar | avc420
