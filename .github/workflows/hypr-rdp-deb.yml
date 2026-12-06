@@ -17,7 +17,8 @@ jobs:
       - uses: actions/checkout@v4
 
       - name: Install Dagger CLI
-        run: curl -fsSL https://dl.dagger.io/dagger/install.sh | DAGGER_VERSION=0.21.9 BIN_DIR=/usr/local/bin sudo -E sh
+        # sudo env: the runner's sudo no longer passes the variables through with -E
+        run: curl -fsSL https://dl.dagger.io/dagger/install.sh | sudo env DAGGER_VERSION=0.21.9 BIN_DIR=/usr/local/bin sh
 
       - name: Build .deb (Dagger)
         env:
@@ -40,4 +41,4 @@ jobs:
         run: |
           gh release create "$GITHUB_REF_NAME" dist/*.deb \
             --title "$GITHUB_REF_NAME" \
-            --notes "hypr-rdp 0.1.6 with the ClearCodec, planar and capture-pacing patches, built on Debian forky (Dagger)."
+            --notes "hypr-rdp 0.1.6 with the ClearCodec, planar, capture-pacing, clipboard and Lua eval fallback patches, built on Debian forky (Dagger)."
