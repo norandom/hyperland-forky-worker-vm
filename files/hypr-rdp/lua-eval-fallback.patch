@@ -1,0 +1,37 @@
+--- a/src/hyprland.rs	2026-12-06 13:35:36.127300026 +0100
++++ b/src/hyprland.rs	2026-12-06 13:35:36.146311434 +0100
+@@ -237,6 +237,8 @@
+ /// Hyprland's new (Lua) config parser rejects `keyword` with
+ /// "keyword can't work with non-legacy parsers. Use eval."
+ /// In that case, retry as `eval hl.monitor({...})`.
++/// hypr-rdp-clearcodec: Hyprland 0.57 with a Lua config answers `keyword`
++/// with a bare "unknown request"; that takes the same retry.
+ pub fn keyword_monitor(rule: &str) -> Result<()> {
+     match send_action(&format!("keyword monitor {}", rule)) {
+         Ok(()) => Ok(()),
+@@ -250,7 +252,10 @@
+ fn is_non_legacy_parser_error(error: &anyhow::Error) -> bool {
+     error
+         .chain()
+-        .any(|cause| cause.to_string().contains("non-legacy parsers"))
++        .any(|cause| {
++            let msg = cause.to_string();
++            msg.contains("non-legacy parsers") || msg.contains("unknown request")
++        })
+ }
+ 
+ fn monitor_rule_to_lua(rule: &str) -> Result<String> {
+@@ -603,6 +608,13 @@
+ 
+         assert!(is_non_legacy_parser_error(&err));
+     }
++
++    #[test]
++    fn non_legacy_parser_error_detection_matches_unknown_request() {
++        let err = anyhow!("Hyprland IPC error: unknown request");
++
++        assert!(is_non_legacy_parser_error(&err));
++    }
+ 
+     #[test]
+     fn non_legacy_parser_error_detection_ignores_other_errors() {

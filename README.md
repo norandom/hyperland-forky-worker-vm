@@ -344,7 +344,9 @@ reloads. On disconnect the console comes back.
 
 Patches (`files/hypr-rdp/`): `clearcodec.patch` (`hypr_rdp_codec =
 "clearcodec"`), `planar.patch` + `ironrdp-planar.patch` (legacy bitmaps, not
-supported by Royal TS), `capture-pacing.patch`.
+supported by Royal TS), `capture-pacing.patch`, `lua-eval-fallback.patch`
+(Hyprland 0.57 with a Lua config answers `keyword` with "unknown request";
+the monitor rule is then sent as `eval`).
 
 ### .deb via Dagger
 
@@ -356,7 +358,7 @@ the patched hypr-rdp in a clean Debian forky container and publishes the .deb.
 Locally:
 
 ```bash
-dagger call deb export --path=dist/ --allow-parent-dir-path   # dist/hypr-rdp-clearcodec_0.1.6-5_amd64.deb
+dagger call deb export --path=dist/ --allow-parent-dir-path   # dist/hypr-rdp-clearcodec_0.1.6-6_amd64.deb
 ```
 
 ## Desktop
